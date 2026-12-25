@@ -1,9 +1,10 @@
+import os
 from contextlib import asynccontextmanager
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
-MCP_URL = "http://127.0.0.1:8000/mcp"
+MCP_URL = os.getenv("MCP_URL", "http://127.0.0.1:8000/mcp")
 
 # Tools the model may use without placing an order.
 AGENT_TOOLS = {
