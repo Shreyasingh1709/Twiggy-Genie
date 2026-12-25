@@ -1,10 +1,11 @@
 import os
+import httpx
 from contextlib import asynccontextmanager
 
 from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
+from mcp.client.streamable_http import streamable_http_client
 
-MCP_URL = os.getenv("MCP_URL", "http://127.0.0.1:8000/mcp")
+MCP_URL = f"http://127.0.0.1:{os.getenv('PORT', '8000')}/mcp"
 
 # Tools the model may use without placing an order.
 AGENT_TOOLS = {
@@ -24,14 +25,14 @@ async def mcp_session(token: str = ""):
     token = token.strip()
     headers = {"Authorization": f"Bearer {token}"} if token else {}
 
-    async with streamablehttp_client(
-        MCP_URL, headers=headers
-    ) as (read, write, _):
-        async with ClientSession(read, write) as session:
-            await session.initialize()
-            yield session
-
-
+    async with httpx.AsyncClient(headers=headers) as client:
+        async with streamable_http_client(
+            MCP_URL, http_client=client
+        ) as (read, write, _):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                yield session
+                
 async def call_agent_tool(
     session: ClientSession, name: str, arguments: dict
 ):
